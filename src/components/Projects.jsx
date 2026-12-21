@@ -6,7 +6,9 @@ import ProjectVisual from './ProjectVisual';
 import { ArrowUpRight } from './Icons';
 import { PROJECT_CATEGORIES, PROJECTS } from '../content';
 
-const MediaFrame = ({ project, compact = false }) => {
+const PAGE_SIZE = 3;
+
+const MediaFrame = ({ project }) => {
   const media = project.image ? (
     <img
       src={project.image}
@@ -20,7 +22,7 @@ const MediaFrame = ({ project, compact = false }) => {
     <ProjectVisual kind={project.visual} />
   );
 
-  const frameClass = `media-frame${compact ? ' is-compact' : ''}${project.image ? ' has-image' : ' has-visual'}`;
+  const frameClass = `media-frame${project.image ? ' has-image' : ' has-visual'}`;
 
   if (project.live && project.image) {
     return (
@@ -50,7 +52,7 @@ const MediaFrame = ({ project, compact = false }) => {
   );
 };
 
-const FeaturedCase = ({ project, index }) => {
+const ProjectCase = ({ project, index, displayNumber, immediate = false }) => {
   const mediaRef = useRef(null);
   const reduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({
@@ -58,7 +60,7 @@ const FeaturedCase = ({ project, index }) => {
     offset: ['start end', 'center center'],
   });
   const scale = useTransform(scrollYProgress, [0, 1], [reduceMotion ? 1 : 0.96, 1]);
-  const number = String(index + 1).padStart(2, '0');
+  const number = String(displayNumber).padStart(2, '0');
 
   return (
     <article
@@ -69,7 +71,7 @@ const FeaturedCase = ({ project, index }) => {
         <MediaFrame project={project} />
       </motion.div>
 
-      <Reveal className="case-info">
+      <Reveal className="case-info" delay={immediate ? Math.min(index * 0.05, 0.1) : 0} immediate={immediate}>
         <p className="case-meta">
           <span className="case-index">{number}</span>
           <span className="case-sep" aria-hidden="true" />
@@ -133,66 +135,63 @@ const FeaturedCase = ({ project, index }) => {
   );
 };
 
-const ArchiveCard = ({ project, index, immediate = false }) => (
-  <Reveal delay={Math.min(index * 0.04, 0.16)} immediate={immediate} className="archive-card-wrap">
-    <article className="archive-card" aria-labelledby={`${project.id}-title`}>
-      <MediaFrame project={project} compact />
+const Pagination = ({ page, totalPages, start, end, total, onPageChange }) => {
+  if (totalPages <= 1) return null;
 
-      <div className="archive-body">
-        <p className="case-meta">
-          <span className="case-index">{String(index + 1).padStart(2, '0')}</span>
-          <span className="case-sep" aria-hidden="true" />
-          {project.kind}
-        </p>
+  const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
 
-        <h3 id={`${project.id}-title`} className="archive-title">
-          {project.title}
-        </h3>
-        <p className="archive-desc">{project.summary}</p>
+  return (
+    <nav className="pager" aria-label="Project pages">
+      <p className="pager-summary">
+        Showing <strong>{start}–{end}</strong> of <strong>{total}</strong> projects
+      </p>
 
-        <ul className="case-highlights archive-highlights">
-          {project.highlights.slice(0, 2).map((point) => (
-            <li key={point}>{point}</li>
-          ))}
-        </ul>
+      <div className="pager-controls">
+        <button
+          type="button"
+          className="pager-btn hover-target"
+          onClick={() => onPageChange(page - 1)}
+          disabled={page === 1}
+          aria-label="Previous page"
+        >
+          ← Prev
+        </button>
 
-        <ul className="tags archive-tags" aria-label="Tech stack">
-          {project.stack.map((tech) => (
-            <li key={tech} className="tag">
-              {tech}
-            </li>
-          ))}
-        </ul>
-
-        <div className="case-actions archive-actions">
-          {project.live && (
-            <a
-              href={project.live}
-              target="_blank"
-              rel="noreferrer"
-              className="btn btn-primary hover-target"
-              aria-label={`Live demo of ${project.title} (opens in a new tab)`}
+        <div className="pager-numbers" role="list">
+          {pages.map((num) => (
+            <button
+              key={num}
+              type="button"
+              role="listitem"
+              className={`pager-num hover-target${num === page ? ' is-active' : ''}`}
+              aria-current={num === page ? 'page' : undefined}
+              aria-label={`Page ${num}`}
+              onClick={() => onPageChange(num)}
             >
-              Live demo <ArrowUpRight size={15} />
-            </a>
-          )}
-          <a
-            href={project.repo}
-            target="_blank"
-            rel="noreferrer"
-            className={`btn ${project.live ? 'btn-ghost' : 'btn-primary'} hover-target`}
-            aria-label={`Source code of ${project.title} on GitHub (opens in a new tab)`}
-          >
-            Source code <ArrowUpRight size={15} />
-          </a>
+              {num}
+            </button>
+          ))}
         </div>
+
+        <button
+          type="button"
+          className="pager-btn hover-target"
+          onClick={() => onPageChange(page + 1)}
+          disabled={page === totalPages}
+          aria-label="Next page"
+        >
+          Next →
+        </button>
       </div>
-    </article>
-  </Reveal>
-);
+    </nav>
+  );
+};
 
 const Projects = () => {
+  const sectionRef = useRef(null);
   const [activeCategory, setActiveCategory] = useState('All');
+  const [page, setPage] = useState(1);
+  const [hasInteracted, setHasInteracted] = useState(false);
 
   const counts = useMemo(() => {
     const map = { All: PROJECTS.length };
@@ -202,68 +201,87 @@ const Projects = () => {
     return map;
   }, []);
 
-  const showSplit = activeCategory === 'All';
-  const featured = PROJECTS.filter((p) => p.featured);
-  const archive = PROJECTS.filter((p) => !p.featured);
-  const filtered = PROJECTS.filter((p) => p.category === activeCategory);
+  const filtered = useMemo(
+    () => (activeCategory === 'All' ? PROJECTS : PROJECTS.filter((p) => p.category === activeCategory)),
+    [activeCategory],
+  );
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const startIndex = (safePage - 1) * PAGE_SIZE;
+  const visible = filtered.slice(startIndex, startIndex + PAGE_SIZE);
+  const endNumber = startIndex + visible.length;
+
+  const handleCategoryChange = (category) => {
+    setActiveCategory(category);
+    setPage(1);
+    setHasInteracted(true);
+  };
+
+  const handlePageChange = (nextPage) => {
+    const clamped = Math.max(1, Math.min(totalPages, nextPage));
+    if (clamped === safePage) return;
+    setPage(clamped);
+    setHasInteracted(true);
+    sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   return (
-    <section id="work" className="section section-deep">
+    <section id="work" ref={sectionRef} className="section section-deep">
       <div className="container">
         <SectionHeader
           index="01"
           label="Selected work"
           title="Selected Works"
-          aside={`${PROJECTS.length} shipped projects spanning ML systems, IoT hardware, edge AI, and full-stack web applications.`}
+          aside={`${PROJECTS.length} shipped projects across ML systems, IoT hardware, edge AI, and full-stack web. Showing 3 per page.`}
         />
 
-        <div className="filter-bar" role="group" aria-label="Filter projects by category">
-          {PROJECT_CATEGORIES.map((category) => {
-            const active = activeCategory === category;
-            return (
-              <button
-                key={category}
-                type="button"
-                className={`filter-pill hover-target${active ? ' is-active' : ''}`}
-                aria-pressed={active}
-                onClick={() => setActiveCategory(category)}
-              >
-                {category}
-                <span className="filter-count">{counts[category] || 0}</span>
-              </button>
-            );
-          })}
+        <div className="work-toolbar">
+          <div className="filter-bar" role="group" aria-label="Filter projects by category">
+            {PROJECT_CATEGORIES.map((category) => {
+              const active = activeCategory === category;
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  className={`filter-pill hover-target${active ? ' is-active' : ''}`}
+                  aria-pressed={active}
+                  onClick={() => handleCategoryChange(category)}
+                >
+                  {category}
+                  <span className="filter-count">{counts[category] || 0}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {totalPages > 1 && (
+            <p className="toolbar-page-status" aria-live="polite">
+              Page <span>{safePage}</span> / {totalPages}
+            </p>
+          )}
         </div>
 
-        {showSplit ? (
-          <>
-            <div className="cases">
-              {featured.map((project, i) => (
-                <FeaturedCase key={project.id} project={project} index={i} />
-              ))}
-            </div>
+        <div className="cases">
+          {visible.map((project, i) => (
+            <ProjectCase
+              key={`${activeCategory}-${safePage}-${project.id}`}
+              project={project}
+              index={i}
+              displayNumber={startIndex + i + 1}
+              immediate={hasInteracted}
+            />
+          ))}
+        </div>
 
-            <div className="archive-section">
-              <div className="archive-head">
-                <p className="label">More Selected Engineering Work</p>
-                <p className="archive-sub">
-                  Hardware schematics, published research, local-first tooling, and live web builds.
-                </p>
-              </div>
-              <div className="archive-grid">
-                {archive.map((project, i) => (
-                  <ArchiveCard key={project.id} project={project} index={i + featured.length} />
-                ))}
-              </div>
-            </div>
-          </>
-        ) : (
-          <div className="archive-grid">
-            {filtered.map((project, i) => (
-              <ArchiveCard key={`${activeCategory}-${project.id}`} project={project} index={i} immediate />
-            ))}
-          </div>
-        )}
+        <Pagination
+          page={safePage}
+          totalPages={totalPages}
+          start={startIndex + 1}
+          end={endNumber}
+          total={filtered.length}
+          onPageChange={handlePageChange}
+        />
       </div>
     </section>
   );

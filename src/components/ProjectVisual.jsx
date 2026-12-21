@@ -54,7 +54,7 @@ const InferenceBenchmarkVisual = () => {
 };
 
 const HapticSchematicVisual = () => (
-  <div className="evisual evisual-compact" role="img" aria-label="ESP32 hardware architecture linking three VL53L0X laser sensors at I2C addresses 0x30, 0x31, 0x32, an L9110S motor driver powering Front, Left, and Right coin motors, and an 18650 TP4056 MT3608 5V power rail.">
+  <div className="evisual" role="img" aria-label="ESP32 hardware architecture linking three VL53L0X laser sensors at I2C addresses 0x30, 0x31, 0x32, an L9110S motor driver powering Front, Left, and Right coin motors, and an 18650 TP4056 MT3608 5V power rail.">
     <div className="evisual-head">
       <span className="evisual-kicker">Hardware Topology</span>
       <span className="evisual-badge">ESP32 · I2C + XSHUT</span>
@@ -114,7 +114,7 @@ const RagChartVisual = () => {
   ];
 
   return (
-    <div className="evisual evisual-compact" role="img" aria-label="RAGAS benchmark comparison showing Hybrid chunking achieving 0.797 Faithfulness, 0.785 Answer Relevance, 1.000 Context Precision, and 0.929 Context Recall.">
+    <div className="evisual" role="img" aria-label="RAGAS benchmark comparison showing Hybrid chunking achieving 0.797 Faithfulness, 0.785 Answer Relevance, 1.000 Context Precision, and 0.929 Context Recall.">
       <div className="evisual-head">
         <span className="evisual-kicker">RAGAS Mean Scores (n=10)</span>
         <span className="evisual-badge">Llama 3.1 8B · Ollama</span>
@@ -165,7 +165,7 @@ const HelperPipelineVisual = () => {
   ];
 
   return (
-    <div className="evisual evisual-compact" role="img" aria-label="Helper local-first push-to-talk pipeline: Right Shift capture, faster-whisper local STT, rule-based command router, and opt-in confirmed automation safety gate.">
+    <div className="evisual" role="img" aria-label="Helper local-first push-to-talk pipeline: Right Shift capture, faster-whisper local STT, rule-based command router, and opt-in confirmed automation safety gate.">
       <div className="evisual-head">
         <span className="evisual-kicker">Local-First Voice Pipeline</span>
         <span className="evisual-badge">MIT · Windows CI</span>

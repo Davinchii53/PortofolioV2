@@ -1,117 +1,66 @@
 import { motion } from 'framer-motion';
 import ShaderAnimation from './ShaderAnimation';
+import { ArrowDown, ArrowUpRight } from './Icons';
+import { HERO_META, PROFILE } from '../content';
+import { EASE_OUT, revealChild, revealParent } from '../motion';
 
 const Hero = () => {
   return (
-    <section className="hero-section" style={{
-      height: '100vh',
-      display: 'flex',
-      flexDirection: 'column',
-      justifyContent: 'center',
-      alignItems: 'center',
-      position: 'relative',
-      overflow: 'hidden'
-    }}>
+    <section id="top" className="hero">
       <ShaderAnimation />
-      
-      <div style={{
-        width: '100%',
-        maxWidth: '1200px',
-        padding: '0 5%',
-        position: 'relative',
-        zIndex: 10
-      }}>
-      <div style={{ zIndex: 10 }}>
-        <motion.div
-          initial={{ y: 100, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 1, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <h2 style={{ 
-            fontFamily: 'Inter, sans-serif', 
-            fontWeight: 400, 
-            fontSize: 'clamp(1.2rem, 2vw, 1.8rem)', 
-            color: '#A1A1AA',
-            letterSpacing: '0.2em',
-            textTransform: 'uppercase',
-            marginBottom: '1rem'
-          }}>
-            Software Engineer
-          </h2>
+      <div className="hero-fade" aria-hidden="true" />
+
+      <div className="container hero-inner">
+        <motion.div className="hero-copy" variants={revealParent} initial="hidden" animate="show">
+          <motion.p variants={revealChild} className="eyebrow">
+            {PROFILE.role} · BINUS Bandung
+          </motion.p>
+
+          <motion.h1 variants={revealChild} className="hero-title">
+            Kelvin <br />
+            Anshary<span className="accent">.</span>
+          </motion.h1>
+
+          <motion.p variants={revealChild} className="hero-tagline">
+            Computer Science (IoT) student shipping full-stack web apps, ESP32 telemetry systems, and benchmarked AI pipelines.
+          </motion.p>
+
+          <motion.div variants={revealChild} className="hero-actions">
+            <a href="#work" className="btn btn-primary hover-target">
+              View projects <ArrowDown size={15} />
+            </a>
+            <a href="#contact" className="btn btn-ghost hover-target">
+              Get in touch
+            </a>
+            <a
+              href={PROFILE.github}
+              target="_blank"
+              rel="noreferrer"
+              className="btn btn-ghost hover-target"
+              aria-label="Kelvin Anshary GitHub profile (opens in a new tab)"
+            >
+              GitHub <ArrowUpRight size={15} />
+            </a>
+          </motion.div>
         </motion.div>
 
-        <motion.div
-          initial={{ y: 100, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 1, delay: 0.7, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <h1 style={{ 
-            fontFamily: 'Outfit, sans-serif', 
-            fontSize: 'clamp(3rem, 8vw, 8rem)', 
-            lineHeight: 1, 
-            fontWeight: 800,
-            letterSpacing: '-0.02em',
-            margin: '0 0 1.5rem 0'
-          }}>
-            Kelvin <br/>
-            Anshary.
-          </h1>
-        </motion.div>
-
-        <motion.div
+        <motion.dl
+          className="hero-meta"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 1, delay: 1.2 }}
+          transition={{ duration: 0.8, delay: 0.45, ease: EASE_OUT }}
         >
-          <p style={{
-            fontFamily: 'Inter, sans-serif',
-            fontSize: 'clamp(1rem, 1.5vw, 1.2rem)',
-            color: '#A1A1AA',
-            maxWidth: '500px',
-            lineHeight: 1.6
-          }}>
-            Creating a solution for every problem, even if it's small and personal.
-          </p>
-        </motion.div>
+          {HERO_META.map((item) => (
+            <div key={item.label} className="hero-meta-item">
+              <dt>{item.label}</dt>
+              <dd>
+                {item.status && <span className="status-dot" aria-hidden="true" />}
+                {item.value}
+              </dd>
+            </div>
+          ))}
+        </motion.dl>
       </div>
-      </div>
-
-      <motion.div 
-        className="hero-scroll-indicator"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 2, duration: 1 }}
-        style={{
-          position: 'absolute',
-          bottom: '5%',
-          left: '5%',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '1rem'
-        }}
-      >
-        <div style={{
-          width: '1px',
-          height: '60px',
-          background: 'rgba(255,255,255,0.2)',
-          position: 'relative',
-          overflow: 'hidden'
-        }}>
-          <motion.div 
-            animate={{ y: ['-100%', '100%'] }}
-            transition={{ repeat: Infinity, duration: 1.5, ease: "linear" }}
-            style={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              width: '100%',
-              height: '50%',
-              background: '#fff'
-            }}
-          />
-        </div>
-        <span style={{ fontSize: '0.9rem', color: '#A1A1AA', letterSpacing: '0.1em' }}>SCROLL</span>
-      </motion.div>
     </section>
   );
 };

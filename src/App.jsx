@@ -8,10 +8,8 @@ import Contact from './components/Contact';
 import Footer from './components/Footer';
 import Cursor from './components/Cursor';
 
-// Matches the signature KELVIN. intro loader from the original portfolio while keeping
-// <main> mounted underneath for crawlers and skipping immediately under reduced motion.
-const LOADER_MS = 1300;
-
+// Restores the exact original KELVIN. loader from main (800ms min + document.fonts.ready)
+// while keeping <main> mounted underneath for crawlers and skipping under reduced motion.
 function App() {
   const [isLoading, setIsLoading] = useState(() => {
     if (typeof window === 'undefined') return false;
@@ -20,8 +18,22 @@ function App() {
 
   useEffect(() => {
     if (!isLoading) return undefined;
-    const timer = setTimeout(() => setIsLoading(false), LOADER_MS);
-    return () => clearTimeout(timer);
+    let cancelled = false;
+    let timerId = 0;
+
+    const minDelay = new Promise((resolve) => {
+      timerId = window.setTimeout(resolve, 800);
+    });
+    const fontsReady = document.fonts?.ready ?? Promise.resolve();
+
+    Promise.all([fontsReady, minDelay]).then(() => {
+      if (!cancelled) setIsLoading(false);
+    });
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timerId);
+    };
   }, [isLoading]);
 
   return (
@@ -35,16 +47,16 @@ function App() {
             className="preloader"
             aria-hidden="true"
             initial={{ opacity: 1 }}
-            exit={{ opacity: 0, y: -32 }}
-            transition={{ duration: 0.65, ease: [0.76, 0, 0.24, 1] }}
+            exit={{ opacity: 0, y: -50 }}
+            transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
           >
             <motion.div
               className="preloader-mark"
-              initial={{ scale: 0.92, opacity: 0 }}
+              initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.5 }}
             >
-              KELVIN<span className="accent">.</span>
+              KELVIN.
             </motion.div>
 
             <div className="preloader-track">
@@ -52,7 +64,7 @@ function App() {
                 className="preloader-bar"
                 initial={{ x: '-100%' }}
                 animate={{ x: '100%' }}
-                transition={{ duration: 1.15, ease: 'easeInOut', repeat: Infinity }}
+                transition={{ duration: 1.5, ease: 'easeInOut', repeat: Infinity }}
               />
             </div>
           </motion.div>

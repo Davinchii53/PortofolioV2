@@ -49,9 +49,11 @@ const Contact = () => (
           <h2 className="contact-title">
             Let's build <br /> together<span className="accent">.</span>
           </h2>
-          <p className="contact-sub">Open for new opportunities.</p>
+          <p className="contact-sub">
+            Open to software engineering, IoT, and AI internships or junior roles.
+          </p>
           <a href={`mailto:${PROFILE.email}`} className="btn btn-primary btn-lg hover-target">
-            Get in touch <ArrowUpRight size={16} />
+            Send an email <ArrowUpRight size={16} />
           </a>
         </Reveal>
 

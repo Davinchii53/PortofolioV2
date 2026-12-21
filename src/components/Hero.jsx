@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import ShaderAnimation from './ShaderAnimation';
-import { ArrowDown } from './Icons';
-import { HERO_META } from '../content';
+import { ArrowDown, ArrowUpRight } from './Icons';
+import { HERO_META, PROFILE } from '../content';
 import { EASE_OUT, revealChild, revealParent } from '../motion';
 
 const Hero = () => {
@@ -12,8 +12,9 @@ const Hero = () => {
 
       <div className="container hero-inner">
         <motion.div className="hero-copy" variants={revealParent} initial="hidden" animate="show">
-          {/* An eyebrow label, not a heading: the page outline starts at the h1 */}
-          <motion.p variants={revealChild} className="eyebrow">Software Engineer</motion.p>
+          <motion.p variants={revealChild} className="eyebrow">
+            {PROFILE.role} · BINUS Bandung
+          </motion.p>
 
           <motion.h1 variants={revealChild} className="hero-title">
             Kelvin <br />
@@ -21,14 +22,25 @@ const Hero = () => {
           </motion.h1>
 
           <motion.p variants={revealChild} className="hero-tagline">
-            Creating a solution for every problem, even if it's small and personal.
+            Computer Science (IoT) student shipping full-stack web apps, ESP32 telemetry systems, and benchmarked AI pipelines.
           </motion.p>
 
           <motion.div variants={revealChild} className="hero-actions">
             <a href="#work" className="btn btn-primary hover-target">
-              View my work <ArrowDown size={15} />
+              View projects <ArrowDown size={15} />
             </a>
-            <a href="#contact" className="btn btn-ghost hover-target">Get in touch</a>
+            <a href="#contact" className="btn btn-ghost hover-target">
+              Get in touch
+            </a>
+            <a
+              href={PROFILE.github}
+              target="_blank"
+              rel="noreferrer"
+              className="btn btn-ghost hover-target"
+              aria-label="Kelvin Anshary GitHub profile (opens in a new tab)"
+            >
+              GitHub <ArrowUpRight size={15} />
+            </a>
           </motion.div>
         </motion.div>
 
@@ -36,7 +48,7 @@ const Hero = () => {
           className="hero-meta"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.8, delay: 0.6, ease: EASE_OUT }}
+          transition={{ duration: 0.8, delay: 0.45, ease: EASE_OUT }}
         >
           {HERO_META.map((item) => (
             <div key={item.label} className="hero-meta-item">

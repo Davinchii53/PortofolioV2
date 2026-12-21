@@ -1,6 +1,6 @@
 import Reveal from './Reveal';
 import SectionHeader from './SectionHeader';
-import { ABOUT_FACTS, STACK } from '../content';
+import { ABOUT_FACTS, ENGINEERING_HIGHLIGHTS, STACK } from '../content';
 
 const About = () => (
   <section id="about" className="section">
@@ -10,7 +10,7 @@ const About = () => (
       <div className="about-grid">
         <Reveal className="about-side">
           <h2 className="about-title">
-            Currently learning <span className="about-title-muted">software engineering and IoT.</span>
+            Building practical software <span className="about-title-muted">across web, IoT, and AI.</span>
           </h2>
 
           <dl className="facts">
@@ -24,33 +24,40 @@ const About = () => (
         </Reveal>
 
         <div className="about-body">
-          <Reveal delay={0.1}>
+          <Reveal delay={0.08}>
             <p className="lead">
-              Currently studying computer science at Binus Bandung (B28), majoring in IoT. I'm learning to be a good software engineer by making solutions for the small problems I can find.
+              I'm a Computer Science student at BINUS University Bandung (B28) majoring in IoT. I focus on turning concrete problems into reliable software—whether that means low-latency GPU pipelines, privacy-first sensor dashboards, or full-stack web applications.
             </p>
           </Reveal>
 
-          <Reveal delay={0.15}>
-            <h3 className="label">The Approach</h3>
-            <p className="body-text">
-              I make websites that are scalable and easy to use. I focus on performance, security, and scalability. Every small problem I see is an opportunity for a new solution.
-            </p>
-          </Reveal>
-
-          <Reveal delay={0.2}>
+          <Reveal delay={0.14}>
             <h3 className="label">Core Stack</h3>
             <div className="stack-groups">
               {STACK.map((group) => (
                 <div key={group.group} className="stack-group">
                   <h4 className="stack-group-name">{group.group}</h4>
                   <ul className="chips">
-                    {group.items.map((skill) => <li key={skill} className="chip">{skill}</li>)}
+                    {group.items.map((skill) => (
+                      <li key={skill} className="chip">
+                        {skill}
+                      </li>
+                    ))}
                   </ul>
                 </div>
               ))}
             </div>
           </Reveal>
         </div>
+      </div>
+
+      <div className="pillars-grid">
+        {ENGINEERING_HIGHLIGHTS.map((item, idx) => (
+          <Reveal key={item.index} delay={idx * 0.06} className="pillar-card">
+            <span className="pillar-index">{item.index}</span>
+            <h3 className="pillar-title">{item.title}</h3>
+            <p className="pillar-detail">{item.detail}</p>
+          </Reveal>
+        ))}
       </div>
     </div>
   </section>

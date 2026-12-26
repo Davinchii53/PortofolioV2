@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import Nav from './components/Nav';
 import Hero from './components/Hero';
 import Projects from './components/Projects';
@@ -8,16 +8,12 @@ import Contact from './components/Contact';
 import Footer from './components/Footer';
 import Cursor from './components/Cursor';
 
-// Restores the exact original KELVIN. loader from main (800ms min + document.fonts.ready)
-// while keeping <main> mounted underneath for crawlers and skipping under reduced motion.
+// Restores the original KELVIN. preloader (800ms min + document.fonts.ready) while keeping
+// <main> mounted underneath for crawlers, and triggers Hero's entrance as the preloader exits.
 function App() {
-  const [isLoading, setIsLoading] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  });
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    if (!isLoading) return undefined;
     let cancelled = false;
     let timerId = 0;
 
@@ -34,10 +30,10 @@ function App() {
       cancelled = true;
       window.clearTimeout(timerId);
     };
-  }, [isLoading]);
+  }, []);
 
   return (
-    <MotionConfig reducedMotion="user">
+    <>
       <a className="skip-link" href="#main">Skip to content</a>
       <Cursor />
 
@@ -73,13 +69,13 @@ function App() {
 
       <Nav />
       <main id="main" tabIndex={-1}>
-        <Hero />
+        <Hero ready={!isLoading} />
         <Projects />
         <About />
         <Contact />
       </main>
       <Footer />
-    </MotionConfig>
+    </>
   );
 }
 

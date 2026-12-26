@@ -1,10 +1,11 @@
 import { useMemo, useRef, useState } from 'react';
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import Reveal from './Reveal';
 import SectionHeader from './SectionHeader';
 import ProjectVisual from './ProjectVisual';
 import { ArrowUpRight } from './Icons';
 import { PROJECT_CATEGORIES, PROJECTS } from '../content';
+import { EASE_OUT } from '../motion';
 
 const PAGE_SIZE = 3;
 
@@ -54,12 +55,12 @@ const MediaFrame = ({ project }) => {
 
 const ProjectCase = ({ project, index, displayNumber, immediate = false }) => {
   const mediaRef = useRef(null);
-  const reduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({
     target: mediaRef,
     offset: ['start end', 'center center'],
   });
-  const scale = useTransform(scrollYProgress, [0, 1], [reduceMotion ? 1 : 0.96, 1]);
+  const scale = useTransform(scrollYProgress, [0, 1], [0.9, 1]);
+  const opacity = useTransform(scrollYProgress, [0, 1], [0.72, 1]);
   const number = String(displayNumber).padStart(2, '0');
 
   return (
@@ -67,7 +68,14 @@ const ProjectCase = ({ project, index, displayNumber, immediate = false }) => {
       className={`case${index % 2 === 1 ? ' case-reverse' : ''}`}
       aria-labelledby={`${project.id}-title`}
     >
-      <motion.div ref={mediaRef} className="case-media" style={{ scale }}>
+      <motion.div
+        ref={mediaRef}
+        className="case-media"
+        style={immediate ? undefined : { scale, opacity }}
+        initial={immediate ? { opacity: 0, y: 20, scale: 0.96 } : false}
+        animate={immediate ? { opacity: 1, y: 0, scale: 1 } : undefined}
+        transition={immediate ? { duration: 0.45, delay: Math.min(index * 0.06, 0.12), ease: EASE_OUT } : undefined}
+      >
         <MediaFrame project={project} />
       </motion.div>
 

@@ -4,14 +4,19 @@ import { ArrowDown, ArrowUpRight } from './Icons';
 import { HERO_META, PROFILE } from '../content';
 import { EASE_OUT, revealChild, revealParent } from '../motion';
 
-const Hero = () => {
+const Hero = ({ ready = true }) => {
   return (
     <section id="top" className="hero">
       <ShaderAnimation />
       <div className="hero-fade" aria-hidden="true" />
 
       <div className="container hero-inner">
-        <motion.div className="hero-copy" variants={revealParent} initial="hidden" animate="show">
+        <motion.div
+          className="hero-copy"
+          variants={revealParent}
+          initial="hidden"
+          animate={ready ? 'show' : 'hidden'}
+        >
           <motion.p variants={revealChild} className="eyebrow">
             {PROFILE.role} · BINUS Bandung
           </motion.p>
@@ -46,9 +51,9 @@ const Hero = () => {
 
         <motion.dl
           className="hero-meta"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.8, delay: 0.45, ease: EASE_OUT }}
+          initial={{ opacity: 0, y: 16 }}
+          animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+          transition={{ duration: 0.75, delay: ready ? 0.35 : 0, ease: EASE_OUT }}
         >
           {HERO_META.map((item) => (
             <div key={item.label} className="hero-meta-item">
